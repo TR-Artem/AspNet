@@ -1,0 +1,181 @@
+@page
+@model MedCenter.Pages.Doctor.DashboardModel
+@{
+    ViewData["Title"] = "Кабинет врача";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Кабинет врача</h1>
+        <p class="muted">
+            @Model.Doctor!.User.FullName ·
+            @string.Join(" · ", Model.Doctor.Specialties.Select(s => s.Specialty.Name))
+        </p>
+    </div>
+    <span class="online-pill" title="Пользователей онлайн">
+        <span class="dot"></span><span id="online-count">1</span> онлайн
+    </span>
+</div>
+
+<div class="dashboard-grid">
+    <section class="card">
+        <div class="section-head">
+            <h2>Записи на сегодня</h2>
+            <span class="badge badge-soft">@Model.TodayAppointments.Count</span>
+        </div>
+
+        @if (Model.TodayAppointments.Count == 0)
+        {
+            <p class="muted">На сегодня записей нет.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>Пациент</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var appointment in Model.TodayAppointments)
+                    {
+                        <tr data-appointment="@appointment.Id">
+                            <td class="nowrap">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
+                            <td>
+                                <strong>@appointment.Patient.FullName</strong>
+                                @if (!string.IsNullOrWhiteSpace(appointment.Complaint))
+                                {
+                                    <div class="muted small">@appointment.Complaint</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge status-@appointment.StatusCss" data-status>
+                                    @appointment.StatusText
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                @if (appointment.Status == AppointmentStatus.Booked)
+                                {
+                                    <button type="button" class="btn btn-outline btn-xs"
+                                            data-action="confirm-appointment" data-id="@appointment.Id">
+                                        Подтвердить
+                                    </button>
+                                }
+                                @if (appointment.IsActive)
+                                {
+                                    <button type="button" class="btn btn-success btn-xs"
+                                            data-action="attendance" data-attendance="attended" data-id="@appointment.Id">
+                                        Явился
+                                    </button>
+                                    <button type="button" class="btn btn-ghost btn-xs"
+                                            data-action="attendance" data-attendance="no_show" data-id="@appointment.Id">
+                                        Неявка
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <h2>Слоты на сегодня</h2>
+        <p class="muted small">Заблокируйте время, если не сможете принимать.</p>
+
+        @if (Model.FreeSlots.Count == 0)
+        {
+            <p class="muted">Свободных слотов на сегодня нет.</p>
+        }
+        else
+        {
+            <div class="slot-list">
+                @foreach (var slot in Model.FreeSlots)
+                {
+                    <div class="slot-row" data-slot="@slot.Id">
+                        <span>@slot.StartAt.ToString("HH:mm") — @slot.EndAt.ToString("HH:mm")</span>
+                        <span class="badge @(slot.IsBlocked ? "status-cancelled" : "badge-soft")" data-slot-status>
+                            @(slot.IsBlocked ? "Заблокирован" : "Свободен")
+                        </span>
+                        <button type="button" class="btn btn-ghost btn-xs"
+                                data-action="block-slot" data-slot-id="@slot.Id">
+                            @(slot.IsBlocked ? "Разблокировать" : "Заблокировать")
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+<section class="card">
+    <h2>Ближайшие 14 дней</h2>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <p class="muted">Предстоящих записей нет.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Время</th>
+                    <th>Пациент</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var appointment in Model.Upcoming)
+                {
+                    <tr data-appointment="@appointment.Id">
+                        <td>@appointment.TimeSlot.StartAt.ToString("dd.MM.yyyy")</td>
+                        <td class="nowrap">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
+                        <td>@appointment.Patient.FullName</td>
+                        <td>
+                            <span class="badge status-@appointment.StatusCss" data-status>
+                                @appointment.StatusText
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            @if (appointment.Status == AppointmentStatus.Booked)
+                            {
+                                <button type="button" class="btn btn-outline btn-xs"
+                                        data-action="confirm-appointment" data-id="@appointment.Id">
+                                    Подтвердить
+                                </button>
+                            }
+                            @if (appointment.IsActive)
+                            {
+                                <button type="button" class="btn btn-success btn-xs"
+                                        data-action="attendance" data-attendance="attended" data-id="@appointment.Id">
+                                    Явился
+                                </button>
+                                <button type="button" class="btn btn-ghost btn-xs"
+                                        data-action="attendance" data-attendance="no_show" data-id="@appointment.Id">
+                                    Неявка
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card live-card">
+    <h2>События в реальном времени</h2>
+    <ul id="live-feed" class="feed">
+        <li class="muted">Ожидание событий…</li>
+    </ul>
+</section>

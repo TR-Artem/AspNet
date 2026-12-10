@@ -1,0 +1,103 @@
+@page
+@model MedCenter.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Пользователи";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Пользователи</h1>
+        <p class="muted">Создание учётных записей, роли и блокировка.</p>
+    </div>
+</div>
+
+<div class="admin-layout">
+    <section class="card form-card">
+        <h2>Новый пользователь</h2>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Input.FullName"></label>
+                <input asp-for="Input.FullName" />
+                <span asp-validation-for="Input.FullName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Email"></label>
+                <input asp-for="Input.Email" type="email" />
+                <span asp-validation-for="Input.Email" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Phone"></label>
+                <input asp-for="Input.Phone" />
+                <span asp-validation-for="Input.Phone" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Password"></label>
+                <input asp-for="Input.Password" type="password" />
+                <span asp-validation-for="Input.Password" class="field-error"></span>
+                <span class="field-hint">Минимум 6 символов, обязательно цифра.</span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Role"></label>
+                <select asp-for="Input.Role">
+                    @foreach (var role in Model.AvailableRoles)
+                    {
+                        <option value="@role">@role</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.Role" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Все пользователи</h2>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>ФИО</th>
+                    <th>E-mail</th>
+                    <th>Роль</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Users)
+                {
+                    <tr data-user="@row.User.Id">
+                        <td>@row.User.FullName</td>
+                        <td>@row.User.Email</td>
+                        <td><span class="badge badge-soft">@row.Roles</span></td>
+                        <td>
+                            <span class="badge @(row.IsLocked ? "status-cancelled" : "status-confirmed")"
+                                  data-user-status>
+                                @(row.IsLocked ? "Заблокирован" : "Активен")
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            @if (row.User.Id != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                            {
+                                <button type="button" class="btn btn-ghost btn-xs"
+                                        data-action="toggle-lock" data-id="@row.User.Id">
+                                    @(row.IsLocked ? "Разблокировать" : "Заблокировать")
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

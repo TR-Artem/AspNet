@@ -1,0 +1,65 @@
+@page
+@model MedCenter.Pages.Doctors.IndexModel
+@{
+    ViewData["Title"] = "Врачи";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Врачи и специальности</h1>
+        <p class="muted">Выберите специалиста и посмотрите свободное время приёма.</p>
+    </div>
+</div>
+
+<form method="get" class="filters card">
+    <div class="field">
+        <label for="q">Поиск</label>
+        <input id="q" type="search" name="q" value="@Model.Q" placeholder="Имя врача или специальность" />
+    </div>
+    <div class="field">
+        <label for="specialtyId">Специальность</label>
+        <select id="specialtyId" name="specialtyId">
+            <option value="">Все специальности</option>
+            @foreach (var specialty in Model.Specialties)
+            {
+                <option value="@specialty.Id" selected="@(Model.SpecialtyId == specialty.Id)">
+                    @specialty.Name
+                </option>
+            }
+        </select>
+    </div>
+    <div class="filters-actions">
+        <button type="submit" class="btn btn-primary">Найти</button>
+        <a class="btn btn-ghost" asp-page="/Doctors/Index">Сбросить</a>
+    </div>
+</form>
+
+@if (Model.Doctors.Count == 0)
+{
+    <div class="empty-state card">
+        <h3>Ничего не найдено</h3>
+        <p class="muted">Попробуйте изменить запрос или выбрать другую специальность.</p>
+    </div>
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var doctor in Model.Doctors)
+        {
+            <article class="card doctor-card">
+                <div class="avatar">@doctor.User.FullName.Substring(0, 1)</div>
+                <h3>@doctor.User.FullName</h3>
+                <div class="badges">
+                    @foreach (var specialty in doctor.Specialties)
+                    {
+                        <span class="badge badge-soft">@specialty.Specialty.Name</span>
+                    }
+                </div>
+                <p class="muted">@doctor.Bio</p>
+                <p class="muted small">Стаж: @doctor.ExperienceYears лет</p>
+                <a class="btn btn-outline btn-sm" asp-page="/Doctors/Slots"
+                   asp-route-doctorId="@doctor.Id">Выбрать время</a>
+            </article>
+        }
+    </div>
+}

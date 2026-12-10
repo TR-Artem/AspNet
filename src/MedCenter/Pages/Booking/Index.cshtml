@@ -1,0 +1,62 @@
+@page "{slotId:int}"
+@model MedCenter.Pages.Booking.IndexModel
+@{
+    ViewData["Title"] = "Запись на приём";
+}
+
+<a class="back-link" asp-page="/Doctors/Slots" asp-route-doctorId="@Model.Slot.DoctorProfileId">← К слотам</a>
+
+<div class="booking-layout">
+    <section class="card form-card">
+        <h1>Запись на приём</h1>
+        <p class="muted">Заполните форму — врач увидит вашу запись сразу.</p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Input.Complaint"></label>
+                <textarea asp-for="Input.Complaint" rows="4"
+                          placeholder="Например: боли в области сердца при нагрузке"></textarea>
+                <span asp-validation-for="Input.Complaint" class="field-error"></span>
+            </div>
+
+            @if (Model.Services.Count > 0)
+            {
+                <fieldset class="field">
+                    <legend>Дополнительные услуги</legend>
+                    <div class="checkbox-list">
+                        @foreach (var service in Model.Services)
+                        {
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="Input.ServiceIds" value="@service.Id" />
+                                <span>@service.Name</span>
+                                <span class="muted">@service.Price.ToString("N0") ₽</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+
+            <button type="submit" class="btn btn-primary btn-lg">Подтвердить запись</button>
+        </form>
+    </section>
+
+    <aside class="card booking-summary">
+        <h2>Детали приёма</h2>
+        <dl class="details">
+            <div><dt>Врач</dt><dd>@Model.Slot.DoctorProfile.User.FullName</dd></div>
+            <div>
+                <dt>Специальность</dt>
+                <dd>@string.Join(", ", Model.Slot.DoctorProfile.Specialties.Select(s => s.Specialty.Name))</dd>
+            </div>
+            <div><dt>Дата</dt><dd>@Model.Slot.StartAt.ToString("dddd, d MMMM yyyy")</dd></div>
+            <div><dt>Время</dt><dd>@Model.Slot.StartAt.ToString("HH:mm") — @Model.Slot.EndAt.ToString("HH:mm")</dd></div>
+            <div><dt>Кабинет</dt><dd>@(Model.Slot.Room?.Number ?? "уточняется")</dd></div>
+        </dl>
+        <p class="muted small">
+            Отменить запись можно в разделе «Мои записи». Врач получит уведомление
+            о новой записи в реальном времени.
+        </p>
+    </aside>
+</div>

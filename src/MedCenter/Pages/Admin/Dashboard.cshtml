@@ -1,0 +1,99 @@
+@page
+@model MedCenter.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Панель администратора";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Панель администратора</h1>
+        <p class="muted">Записи на сегодня и сводка по клинике.</p>
+    </div>
+    <span class="online-pill" title="Пользователей онлайн">
+        <span class="dot"></span><span id="online-count">1</span> онлайн
+    </span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Записей сегодня</span>
+        <strong class="stat-value" id="today-count">@Model.TodayCount</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Отменено сегодня</span>
+        <strong class="stat-value">@Model.CancelledToday</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Врачей</span>
+        <strong class="stat-value">@Model.DoctorsCount</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Кабинетов</span>
+        <strong class="stat-value">@Model.RoomsCount</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Пользователей</span>
+        <strong class="stat-value">@Model.UsersCount</strong>
+    </div>
+</div>
+
+<section class="card">
+    <div class="section-head">
+        <h2>Записи на сегодня</h2>
+        <a class="btn btn-ghost btn-sm" asp-page="/Admin/Schedule">Расписание</a>
+    </div>
+
+    @if (Model.TodayAppointments.Count == 0)
+    {
+        <p class="muted">На сегодня записей нет.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table" id="today-appointments">
+                <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Пациент</th>
+                    <th>Врач</th>
+                    <th>Кабинет</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var appointment in Model.TodayAppointments)
+                {
+                    <tr data-appointment="@appointment.Id">
+                        <td class="nowrap">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
+                        <td>@appointment.Patient.FullName</td>
+                        <td>@appointment.TimeSlot.DoctorProfile.User.FullName</td>
+                        <td>@(appointment.TimeSlot.Room?.Number ?? "—")</td>
+                        <td>
+                            <span class="badge status-@appointment.StatusCss" data-status>
+                                @appointment.StatusText
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            @if (appointment.IsActive)
+                            {
+                                <button type="button" class="btn btn-danger btn-xs"
+                                        data-action="admin-cancel" data-id="@appointment.Id">
+                                    Отменить
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card live-card">
+    <h2>События в реальном времени</h2>
+    <ul id="live-feed" class="feed">
+        <li class="muted">Ожидание событий…</li>
+    </ul>
+</section>

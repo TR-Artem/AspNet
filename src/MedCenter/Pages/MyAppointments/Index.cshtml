@@ -1,0 +1,66 @@
+@page
+@model MedCenter.Pages.MyAppointments.IndexModel
+@{
+    ViewData["Title"] = "Мои записи";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Мои записи</h1>
+        <p class="muted">Статус обновляется автоматически — перезагружать страницу не нужно.</p>
+    </div>
+    <a class="btn btn-primary" asp-page="/Doctors/Index">Новая запись</a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state card">
+        <h3>Записей пока нет</h3>
+        <p class="muted">Выберите врача и свободное время — запись займёт пару минут.</p>
+        <a class="btn btn-primary btn-sm" asp-page="/Doctors/Index">К списку врачей</a>
+    </div>
+}
+else
+{
+    <div class="appointment-list">
+        @foreach (var item in Model.Items)
+        {
+            var appointment = item.Appointment;
+            <article class="card appointment-card" data-appointment="@appointment.Id">
+                <div class="appointment-date">
+                    <strong>@appointment.TimeSlot.StartAt.ToString("dd.MM")</strong>
+                    <span>@appointment.TimeSlot.StartAt.ToString("HH:mm")</span>
+                </div>
+
+                <div class="appointment-main">
+                    <h3>@appointment.TimeSlot.DoctorProfile.User.FullName</h3>
+                    <p class="muted">
+                        @string.Join(" · ", appointment.TimeSlot.DoctorProfile.Specialties.Select(s => s.Specialty.Name))
+                        · каб. @(appointment.TimeSlot.Room?.Number ?? "—")
+                    </p>
+                    @if (!string.IsNullOrWhiteSpace(appointment.Complaint))
+                    {
+                        <p class="complaint">@appointment.Complaint</p>
+                    }
+                    @if (appointment.Services.Count > 0)
+                    {
+                        <p class="muted small">
+                            Услуги: @string.Join(", ", appointment.Services.Select(s => s.MedicalService.Name))
+                        </p>
+                    }
+                </div>
+
+                <div class="appointment-side">
+                    <span class="badge status-@appointment.StatusCss" data-status>@appointment.StatusText</span>
+                    @if (item.CanManage && appointment.IsActive)
+                    {
+                        <button type="button" class="btn btn-danger btn-sm"
+                                data-action="cancel-appointment" data-id="@appointment.Id">
+                            Отменить
+                        </button>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

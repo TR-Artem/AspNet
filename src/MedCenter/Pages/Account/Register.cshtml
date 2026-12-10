@@ -1,0 +1,53 @@
+@page
+@model MedCenter.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<div class="auth-layout">
+    <section class="card form-card auth-card">
+        <h1>Регистрация пациента</h1>
+        <p class="muted">Создайте аккаунт — и сможете записаться к врачу онлайн.</p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Input.FullName"></label>
+                <input asp-for="Input.FullName" autocomplete="name" autofocus />
+                <span asp-validation-for="Input.FullName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Email"></label>
+                <input asp-for="Input.Email" type="email" autocomplete="email" />
+                <span asp-validation-for="Input.Email" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Phone"></label>
+                <input asp-for="Input.Phone" autocomplete="tel" />
+                <span asp-validation-for="Input.Phone" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Password"></label>
+                <input asp-for="Input.Password" type="password" autocomplete="new-password" />
+                <span asp-validation-for="Input.Password" class="field-error"></span>
+                <span class="field-hint">Минимум 6 символов, обязательно цифра.</span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.ConfirmPassword"></label>
+                <input asp-for="Input.ConfirmPassword" type="password" autocomplete="new-password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Создать аккаунт</button>
+        </form>
+
+        <p class="muted auth-switch">
+            Уже зарегистрированы? <a asp-page="/Account/Login">Войти</a>
+        </p>
+    </section>
+</div>

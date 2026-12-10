@@ -1,0 +1,13 @@
+@page
+@model MedCenter.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Выход";
+}
+
+<div class="card empty-state">
+    <h1>Выход из системы</h1>
+    <p class="muted">Для выхода используется POST-запрос из меню.</p>
+    <form method="post">
+        <button type="submit" class="btn btn-primary">Выйти</button>
+    </form>
+</div>

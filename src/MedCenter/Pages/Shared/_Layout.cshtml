@@ -1,0 +1,106 @@
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Пользователь";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrfToken" />
+    <title>@ViewData["Title"] — МедЦентр</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" asp-page="/Index">
+            <span class="brand-mark">М</span>
+            <span>МедЦентр</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Основная навигация">
+            <a asp-page="/Index">Главная</a>
+            <a asp-page="/Doctors/Index">Врачи</a>
+            @if (isAuthenticated)
+            {
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-page="/Admin/Dashboard">Панель</a>
+                    <a asp-page="/Admin/Schedule">Расписание</a>
+                    <a asp-page="/Admin/Users">Пользователи</a>
+                }
+                else if (User.IsInRole("Doctor"))
+                {
+                    <a asp-page="/Doctor/Dashboard">Мой приём</a>
+                }
+                else
+                {
+                    <a asp-page="/MyAppointments/Index">Мои записи</a>
+                }
+            }
+        </nav>
+
+        <div class="nav-user">
+            @if (isAuthenticated)
+            {
+                <span class="online-pill" title="Пользователей онлайн">
+                    <span class="dot"></span><span id="online-count">1</span>
+                </span>
+                <a class="user-name" asp-page="/Account/Profile" title="Профиль">@fullName</a>
+                <form method="post" asp-page="/Account/Logout" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-ghost btn-sm" asp-page="/Account/Login">Войти</a>
+                <a class="btn btn-primary btn-sm" asp-page="/Account/Register">Записаться</a>
+            }
+        </div>
+    </div>
+</header>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="container">
+        <div class="alert alert-success" role="status">@successMessage</div>
+    </div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="container">
+        <div class="alert alert-error" role="alert">@errorMessage</div>
+    </div>
+}
+
+<main class="container main-content">
+    @RenderBody()
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>МедЦентр</strong> — онлайн-запись к врачу 24/7
+        </div>
+        <div class="footer-links">
+            <a asp-page="/Doctors/Index">Врачи</a>
+            <a asp-page="/Account/Login">Вход</a>
+            <a asp-page="/Account/Register">Регистрация</a>
+        </div>
+        <div class="muted small">© @DateTime.Now.Year МедЦентр</div>
+    </div>
+</footer>
+
+<div id="realtime-config" data-authenticated="@(isAuthenticated ? "true" : "false")" hidden></div>
+<div id="toasts" class="toast-stack" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js" defer></script>
+<script src="~/js/app.js" asp-append-version="true" defer></script>
+<script src="~/js/realtime.js" asp-append-version="true" defer></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

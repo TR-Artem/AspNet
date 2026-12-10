@@ -1,0 +1,45 @@
+@page "{doctorId:int}"
+@model MedCenter.Pages.Doctors.SlotsModel
+@{
+    ViewData["Title"] = $"Свободные слоты — {Model.Doctor!.User.FullName}";
+}
+
+<a class="back-link" asp-page="/Doctors/Index">← Все врачи</a>
+
+<div class="doctor-header card">
+    <div class="avatar avatar-lg">@Model.Doctor.User.FullName.Substring(0, 1)</div>
+    <div>
+        <h1>@Model.Doctor.User.FullName</h1>
+        <p class="specialties">
+            @string.Join(" · ", Model.Doctor.Specialties.Select(s => s.Specialty.Name))
+        </p>
+        <p class="muted">Стаж @Model.Doctor.ExperienceYears лет · @Model.Doctor.Bio</p>
+    </div>
+</div>
+
+@if (Model.Slots.Count == 0)
+{
+    <div class="empty-state card">
+        <h3>Свободных слотов пока нет</h3>
+        <p class="muted">Загляните позже или выберите другого врача.</p>
+        <a class="btn btn-outline btn-sm" asp-page="/Doctors/Index">К списку врачей</a>
+    </div>
+}
+else
+{
+    @foreach (var group in Model.Slots.GroupBy(slot => slot.StartAt.Date))
+    {
+        <section class="day-group">
+            <h2>@group.Key.ToString("dddd, d MMMM")</h2>
+            <div class="slot-grid">
+                @foreach (var slot in group)
+                {
+                    <a class="slot" asp-page="/Booking/Index" asp-route-slotId="@slot.Id">
+                        <strong>@slot.StartAt.ToString("HH:mm")</strong>
+                        <span>каб. @(slot.Room?.Number ?? "—")</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+}

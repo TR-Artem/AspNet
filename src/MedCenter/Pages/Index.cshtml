@@ -1,0 +1,83 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Онлайн-запись в медицинский центр";
+}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">Медицинский центр «МедЦентр»</span>
+        <h1>Запись к врачу онлайн — без звонков и очередей</h1>
+        <p class="lead">
+            Выберите специальность и врача, посмотрите свободные слоты на неделю вперёд
+            и запишитесь за пару минут. Подтверждение придёт сразу, а статус приёма
+            обновляется в реальном времени.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" asp-page="/Doctors/Index">Выбрать врача</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-outline btn-lg" asp-page="/Account/Register">Создать аккаунт</a>
+            }
+            else
+            {
+                <a class="btn btn-outline btn-lg" asp-page="/MyAppointments/Index">Мои записи</a>
+            }
+        </div>
+    </div>
+
+    <div class="hero-card">
+        <div class="hero-card-title">Свободно прямо сейчас</div>
+        <div class="hero-big-number">@Model.FreeSlotsCount</div>
+        <div class="muted">слотов на ближайшие дни</div>
+        <ul class="hero-list">
+            <li><span>Врачей</span><strong>@Model.DoctorsCount</strong></li>
+            <li><span>Специальностей</span><strong>@Model.SpecialtiesCount</strong></li>
+            <li><span>Записей оформлено</span><strong>@Model.AppointmentsCount</strong></li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2>Наши врачи</h2>
+        <a class="link" asp-page="/Doctors/Index">Все врачи →</a>
+    </div>
+
+    <div class="grid grid-3">
+        @foreach (var doctor in Model.Doctors)
+        {
+            <article class="card doctor-card">
+                <div class="avatar">@doctor.User.FullName.Substring(0, 1)</div>
+                <h3>@doctor.User.FullName</h3>
+                <p class="specialties">
+                    @string.Join(" · ", doctor.Specialties.Select(s => s.Specialty.Name))
+                </p>
+                <p class="muted">Стаж @doctor.ExperienceYears лет</p>
+                <a class="btn btn-outline btn-sm" asp-page="/Doctors/Slots"
+                   asp-route-doctorId="@doctor.Id">Свободные слоты</a>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="section">
+    <h2>Как это работает</h2>
+    <div class="grid grid-3">
+        <div class="step-card">
+            <span class="step-number">1</span>
+            <h3>Выберите врача</h3>
+            <p class="muted">Фильтр по специальности и поиск по имени помогают найти нужного специалиста.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-number">2</span>
+            <h3>Забронируйте слот</h3>
+            <p class="muted">Свободное время обновляется на сервере, двойная запись исключена.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-number">3</span>
+            <h3>Следите за статусом</h3>
+            <p class="muted">Врач подтверждает запись, а изменения приходят мгновенно через SignalR.</p>
+        </div>
+    </div>
+</section>

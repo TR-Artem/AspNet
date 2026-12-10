@@ -1,0 +1,31 @@
+@page
+@model MedCenter.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+
+<div class="auth-layout">
+    <section class="card form-card auth-card">
+        <h1>Профиль</h1>
+        <p class="muted">E-mail: <strong>@Model.Email</strong></p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Input.FullName"></label>
+                <input asp-for="Input.FullName" />
+                <span asp-validation-for="Input.FullName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Input.Phone"></label>
+                <input asp-for="Input.Phone" />
+                <span asp-validation-for="Input.Phone" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a class="btn btn-ghost" asp-page="/Index">На главную</a>
+        </form>
+    </section>
+</div>

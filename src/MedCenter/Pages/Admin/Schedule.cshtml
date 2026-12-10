@@ -1,0 +1,118 @@
+@page
+@model MedCenter.Pages.Admin.ScheduleModel
+@{
+    ViewData["Title"] = "Расписание";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Расписание врачей</h1>
+        <p class="muted">Создайте рабочий день — слоты сгенерируются автоматически.</p>
+    </div>
+</div>
+
+<section class="card form-card">
+    <h2>Новый рабочий день</h2>
+
+    <form method="post" class="form-grid">
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+        <div class="field">
+            <label asp-for="Input.DoctorProfileId"></label>
+            <select asp-for="Input.DoctorProfileId">
+                <option value="">— выберите врача —</option>
+                @foreach (var doctor in Model.Doctors)
+                {
+                    <option value="@doctor.Id">
+                        @doctor.User.FullName (@string.Join(", ", doctor.Specialties.Select(s => s.Specialty.Name)))
+                    </option>
+                }
+            </select>
+            <span asp-validation-for="Input.DoctorProfileId" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.RoomId"></label>
+            <select asp-for="Input.RoomId">
+                <option value="">— без кабинета —</option>
+                @foreach (var room in Model.Rooms)
+                {
+                    <option value="@room.Id">каб. @room.Number — @room.Name</option>
+                }
+            </select>
+            <span asp-validation-for="Input.RoomId" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.Date"></label>
+            <input asp-for="Input.Date" />
+            <span asp-validation-for="Input.Date" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.StartTime"></label>
+            <input asp-for="Input.StartTime" step="60" />
+            <span asp-validation-for="Input.StartTime" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.EndTime"></label>
+            <input asp-for="Input.EndTime" step="60" />
+            <span asp-validation-for="Input.EndTime" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.SlotDurationMinutes"></label>
+            <input asp-for="Input.SlotDurationMinutes" type="number" min="15" max="120" step="5" />
+            <span asp-validation-for="Input.SlotDurationMinutes" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Создать расписание</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Ближайшие 14 дней</h2>
+
+    @if (Model.Schedules.Count == 0)
+    {
+        <p class="muted">Расписаний пока нет.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Врач</th>
+                    <th>Кабинет</th>
+                    <th>Время</th>
+                    <th>Слоты</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var schedule in Model.Schedules)
+                {
+                    <tr>
+                        <td>@schedule.Date.ToString("dd.MM.yyyy")</td>
+                        <td>@schedule.DoctorProfile.User.FullName</td>
+                        <td>@(schedule.Room?.Number ?? "—")</td>
+                        <td class="nowrap">@schedule.StartTime.ToString(@"hh\:mm") — @schedule.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@schedule.Slots.Count (занято @schedule.Slots.Count(s => s.IsBooked))</td>
+                        <td class="actions-cell">
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@schedule.Id"
+                                  class="inline-form">
+                                <button type="submit" class="btn btn-danger btn-xs">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

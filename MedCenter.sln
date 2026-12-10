@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{2329B676-1AE1-47B3-AD89-F6011FF3DCB3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MedCenter", "src\MedCenter\MedCenter.csproj", "{64C8219B-9D04-49EE-AB21-EFF4410F7BA8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{ED5037E5-DEF5-45B8-9D42-EE180FEF2924}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RealtimeProbe", "tests\RealtimeProbe\RealtimeProbe.csproj", "{6FF0C453-5BB7-45BC-BB9A-3A65D7E3989C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{64C8219B-9D04-49EE-AB21-EFF4410F7BA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64C8219B-9D04-49EE-AB21-EFF4410F7BA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64C8219B-9D04-49EE-AB21-EFF4410F7BA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64C8219B-9D04-49EE-AB21-EFF4410F7BA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6FF0C453-5BB7-45BC-BB9A-3A65D7E3989C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6FF0C453-5BB7-45BC-BB9A-3A65D7E3989C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6FF0C453-5BB7-45BC-BB9A-3A65D7E3989C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6FF0C453-5BB7-45BC-BB9A-3A65D7E3989C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{64C8219B-9D04-49EE-AB21-EFF4410F7BA8} = {2329B676-1AE1-47B3-AD89-F6011FF3DCB3}
+		{6FF0C453-5BB7-45BC-BB9A-3A65D7E3989C} = {ED5037E5-DEF5-45B8-9D42-EE180FEF2924}
+	EndGlobalSection
+EndGlobal

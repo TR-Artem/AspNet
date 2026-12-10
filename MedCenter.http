@@ -1,0 +1,142 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MedCenter REST API — примеры запросов для VS Code REST Client / JetBrains HTTP Client
+#
+# 1. Выполните запрос «Login (admin)».
+# 2. Скопируйте значение token из ответа в переменную adminToken ниже.
+# 3. Выполните запрос «Login (patient)» и заполните patientToken.
+# 4. Остальные запросы используют эти переменные.
+# ─────────────────────────────────────────────────────────────────────────────
+
+@host = http://localhost:5080
+@adminToken = PASTE_ADMIN_TOKEN_HERE
+@patientToken = PASTE_PATIENT_TOKEN_HERE
+
+### Login (admin)
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@medcenter.local",
+  "password": "Admin123!"
+}
+
+### Login (patient)
+# @name loginPatient
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "patient@medcenter.local",
+  "password": "Patient123!"
+}
+
+### Login: неверный пароль → 401 ProblemDetails
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "patient@medcenter.local",
+  "password": "wrong-password"
+}
+
+### Текущий пользователь по JWT
+GET {{host}}/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+### v1: список записей (админ видит все)
+GET {{host}}/api/v1/appointments
+Authorization: Bearer {{adminToken}}
+
+### v1: список с фильтром по статусу
+GET {{host}}/api/v1/appointments?status=Confirmed
+Authorization: Bearer {{adminToken}}
+
+### v1: список записей пациента (только свои)
+GET {{host}}/api/v1/appointments
+Authorization: Bearer {{patientToken}}
+
+### v1: запись по ID
+GET {{host}}/api/v1/appointments/1
+Authorization: Bearer {{adminToken}}
+
+### v1: создание записи (TimeSlotId взять из UI / БД)
+POST {{host}}/api/v1/appointments
+Authorization: Bearer {{patientToken}}
+Content-Type: application/json
+
+{
+  "timeSlotId": 17,
+  "complaint": "Боль в груди при нагрузке"
+}
+
+### v1: обновление жалобы
+PUT {{host}}/api/v1/appointments/1
+Authorization: Bearer {{patientToken}}
+Content-Type: application/json
+
+{
+  "complaint": "Обновлённая жалоба"
+}
+
+### v1: отмена записи пациентом
+PUT {{host}}/api/v1/appointments/1
+Authorization: Bearer {{patientToken}}
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
+
+### v1: подтверждение записи админом
+PUT {{host}}/api/v1/appointments/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### v1: удаление (каскадно удаляются связанные услуги) → 204
+DELETE {{host}}/api/v1/appointments/999
+Authorization: Bearer {{adminToken}}
+
+### v2: список с расширенным контрактом (roomNumber, services, totalPrice)
+GET {{host}}/api/v2/appointments
+Authorization: Bearer {{patientToken}}
+
+### v2: создание записи с услугами
+POST {{host}}/api/v2/appointments
+Authorization: Bearer {{patientToken}}
+Content-Type: application/json
+
+{
+  "timeSlotId": 18,
+  "complaint": "Нужна ЭКГ",
+  "serviceIds": [3]
+}
+
+### v2: запись по ID
+GET {{host}}/api/v2/appointments/1
+Authorization: Bearer {{patientToken}}
+
+### v2: удаление → 204
+DELETE {{host}}/api/v2/appointments/1
+Authorization: Bearer {{patientToken}}
+
+### Ошибка валидации → 400 + ProblemDetails
+POST {{host}}/api/v1/appointments
+Authorization: Bearer {{patientToken}}
+Content-Type: application/json
+
+{
+  "timeSlotId": 17,
+  "complaint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+
+### Без токена → 401
+GET {{host}}/api/v1/appointments
+
+### Чужая запись → 403 (используйте patientToken и ID записи другого пациента)
+GET {{host}}/api/v1/appointments/1
+Authorization: Bearer {{patientToken}}

@@ -1,0 +1,15 @@
+@page
+@model MedCenter.Pages.Account.AccessDeniedModel
+@{
+    ViewData["Title"] = "Доступ запрещён";
+}
+
+<div class="card empty-state">
+    <span class="status-code">403</span>
+    <h1>Доступ запрещён</h1>
+    <p class="muted">У вашей учётной записи нет прав на этот раздел.</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" asp-page="/Index">На главную</a>
+        <a class="btn btn-outline" asp-page="/Doctors/Index">К врачам</a>
+    </div>
+</div>

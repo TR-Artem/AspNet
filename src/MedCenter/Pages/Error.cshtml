@@ -1,0 +1,15 @@
+﻿@page "{code:int?}"
+@model ErrorModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="card empty-state">
+    <span class="status-code">@Model.Code</span>
+    <h1>@Model.Title</h1>
+    <p class="muted">@Model.Message</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" asp-page="/Index">На главную</a>
+        <a class="btn btn-outline" asp-page="/Doctors/Index">К врачам</a>
+    </div>
+</div>
