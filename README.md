@@ -209,7 +209,18 @@ AspNet/
 
 - [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — отчёт о проверке требований ТЗ.
 - [`docs/PRESENTATION.md`](docs/PRESENTATION.md) — тезисы презентации, сценарий демонстрации и ответы на 20 вопросов.
-- [`docs/MedCenter-Presentation.pptx`](docs/MedCenter-Presentation.pptx) — готовая презентация на 10 слайдов.
+- [`docs/MedCenter-Presentation.pptx`](docs/MedCenter-Presentation.pptx) — готовая презентация на 15 слайдов.
+- [`docs/MedCenter-Presentation.pdf`](docs/MedCenter-Presentation.pdf) — та же презентация в PDF.
+
+## Скриншоты
+
+| Главная | Кабинет врача и SignalR |
+|---|---|
+| ![Главная](docs/screenshots/01-home.png) | ![Кабинет врача](docs/screenshots/08-doctor-live.png) |
+
+| Панель администратора | Swagger |
+|---|---|
+| ![Админ-панель](docs/screenshots/03-admin-dashboard.png) | ![Swagger](docs/screenshots/02-swagger.png) |
 
 ## Проверка
 

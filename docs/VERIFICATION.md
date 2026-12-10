@@ -28,7 +28,7 @@ dotnet run --project tests/RealtimeProbe -- http://localhost:5080 17
 | 4. SignalR | ✅ выполнено |
 | 5. EF Core | ✅ выполнено |
 | 6. Безопасность | ✅ выполнено |
-| Сдача: `.http`, Swagger, README, презентация | ✅ `.http`, Swagger, README, `docs/PRESENTATION.md`, `.pptx` |
+| Сдача: `.http`, Swagger, README, презентация | ✅ `.http`, Swagger, README, `docs/PRESENTATION.md`, `.pptx`, `.pdf` |
 
 Автоматические проверки: **48/48** (`tests/smoke/smoke.py`), **11/11**
 (`tests/smoke/pages.py`) и **PASS** real-time probe.
@@ -196,7 +196,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 | `.http` со всеми эндпоинтами | ✅ `MedCenter.http` |
 | Swagger по `/swagger` с JWT | ✅ |
 | README с описанием, запуском, функциями, seed-админом | ✅ `README.md` |
-| Презентация (тезисы и сценарий демонстрации) | ✅ `docs/PRESENTATION.md`, `docs/MedCenter-Presentation.pptx` |
+| Презентация (тезисы и сценарий демонстрации) | ✅ `docs/PRESENTATION.md`, `docs/MedCenter-Presentation.pptx`, `.pdf` |
 
 ## Ограничения
 
