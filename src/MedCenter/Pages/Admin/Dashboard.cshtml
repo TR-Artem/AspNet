@@ -10,7 +10,7 @@
         <p class="muted">Записи на сегодня и сводка по клинике.</p>
     </div>
     <span class="online-pill" title="Пользователей онлайн">
-        <span class="dot"></span><span id="online-count">1</span> онлайн
+        <span class="dot"></span><span class="online-count-value">1</span> онлайн
     </span>
 </div>
 
@@ -20,8 +20,8 @@
         <strong class="stat-value" id="today-count">@Model.TodayCount</strong>
     </div>
     <div class="stat-card">
-        <span class="stat-label">Отменено сегодня</span>
-        <strong class="stat-value">@Model.CancelledToday</strong>
+        <span class="stat-label">Отменено</span>
+        <strong class="stat-value" id="cancelled-count">@Model.CancelledToday</strong>
     </div>
     <div class="stat-card">
         <span class="stat-label">Врачей</span>
@@ -58,29 +58,33 @@
                     <th>Врач</th>
                     <th>Кабинет</th>
                     <th>Статус</th>
-                    <th></th>
+                    <th>Действия</th>
                 </tr>
                 </thead>
                 <tbody>
                 @foreach (var appointment in Model.TodayAppointments)
                 {
                     <tr data-appointment="@appointment.Id">
-                        <td class="nowrap">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
-                        <td>@appointment.Patient.FullName</td>
-                        <td>@appointment.TimeSlot.DoctorProfile.User.FullName</td>
-                        <td>@(appointment.TimeSlot.Room?.Number ?? "—")</td>
-                        <td>
+                        <td class="nowrap" data-label="Время">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
+                        <td data-label="Пациент">@appointment.Patient.FullName</td>
+                        <td data-label="Врач">@appointment.TimeSlot.DoctorProfile.User.FullName</td>
+                        <td data-label="Кабинет">@(appointment.TimeSlot.Room?.Number ?? "—")</td>
+                        <td data-label="Статус">
                             <span class="badge status-@appointment.StatusCss" data-status>
                                 @appointment.StatusText
                             </span>
                         </td>
-                        <td class="actions-cell">
+                        <td class="actions-cell" data-label="Действия">
                             @if (appointment.IsActive)
                             {
                                 <button type="button" class="btn btn-danger btn-xs"
                                         data-action="admin-cancel" data-id="@appointment.Id">
                                     Отменить
                                 </button>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
                             }
                         </td>
                     </tr>

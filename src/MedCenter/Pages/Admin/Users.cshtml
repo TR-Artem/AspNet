@@ -54,6 +54,19 @@
                 <span asp-validation-for="Input.Role" class="field-error"></span>
             </div>
 
+            <div class="field">
+                <label asp-for="Input.SpecialtyId"></label>
+                <select asp-for="Input.SpecialtyId">
+                    <option value="">— не требуется для пациента/админа —</option>
+                    @foreach (var specialty in Model.Specialties)
+                    {
+                        <option value="@specialty.Id">@specialty.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.SpecialtyId" class="field-error"></span>
+                <span class="field-hint">Обязательно, если выбрана роль «Врач».</span>
+            </div>
+
             <button type="submit" class="btn btn-primary">Создать</button>
         </form>
     </section>
@@ -69,29 +82,33 @@
                     <th>E-mail</th>
                     <th>Роль</th>
                     <th>Статус</th>
-                    <th></th>
+                    <th>Действия</th>
                 </tr>
                 </thead>
                 <tbody>
                 @foreach (var row in Model.Users)
                 {
                     <tr data-user="@row.User.Id">
-                        <td>@row.User.FullName</td>
-                        <td>@row.User.Email</td>
-                        <td><span class="badge badge-soft">@row.Roles</span></td>
-                        <td>
+                        <td data-label="ФИО">@row.User.FullName</td>
+                        <td data-label="E-mail">@row.User.Email</td>
+                        <td data-label="Роль"><span class="badge badge-soft">@row.Roles</span></td>
+                        <td data-label="Статус">
                             <span class="badge @(row.IsLocked ? "status-cancelled" : "status-confirmed")"
                                   data-user-status>
                                 @(row.IsLocked ? "Заблокирован" : "Активен")
                             </span>
                         </td>
-                        <td class="actions-cell">
+                        <td class="actions-cell" data-label="Действия">
                             @if (row.User.Id != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
                             {
                                 <button type="button" class="btn btn-ghost btn-xs"
                                         data-action="toggle-lock" data-id="@row.User.Id">
                                     @(row.IsLocked ? "Разблокировать" : "Заблокировать")
                                 </button>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
                             }
                         </td>
                     </tr>

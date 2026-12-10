@@ -20,9 +20,10 @@ public class ScheduleModel : PageModel
 
     public class CreateScheduleInput
     {
+        [Required(ErrorMessage = "Выберите врача")]
         [Range(1, int.MaxValue, ErrorMessage = "Выберите врача")]
         [Display(Name = "Врач")]
-        public int DoctorProfileId { get; set; }
+        public int? DoctorProfileId { get; set; }
 
         [Display(Name = "Кабинет")]
         public int? RoomId { get; set; }
@@ -30,21 +31,22 @@ public class ScheduleModel : PageModel
         [Required(ErrorMessage = "Укажите дату")]
         [DataType(DataType.Date)]
         [Display(Name = "Дата")]
-        public DateTime Date { get; set; } = DateTime.Today.AddDays(1);
+        public DateTime? Date { get; set; } = DateTime.Today.AddDays(1);
 
         [Required(ErrorMessage = "Укажите время начала")]
         [DataType(DataType.Time)]
         [Display(Name = "Начало")]
-        public TimeSpan StartTime { get; set; } = new(9, 0, 0);
+        public TimeSpan? StartTime { get; set; } = new(9, 0, 0);
 
         [Required(ErrorMessage = "Укажите время окончания")]
         [DataType(DataType.Time)]
         [Display(Name = "Окончание")]
-        public TimeSpan EndTime { get; set; } = new(13, 0, 0);
+        public TimeSpan? EndTime { get; set; } = new(13, 0, 0);
 
+        [Required(ErrorMessage = "Укажите длительность слота")]
         [Range(15, 120, ErrorMessage = "Длительность слота: 15–120 минут")]
         [Display(Name = "Длительность слота, мин")]
-        public int SlotDurationMinutes { get; set; } = 30;
+        public int? SlotDurationMinutes { get; set; } = 30;
     }
 
     [BindProperty]
@@ -61,21 +63,73 @@ public class ScheduleModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (Input.EndTime <= Input.StartTime)
+        var date = Input.Date?.Date ?? DateTime.Today;
+        var startTime = Input.StartTime ?? TimeSpan.Zero;
+        var endTime = Input.EndTime ?? TimeSpan.Zero;
+
+        if (Input.EndTime is { } endValue &&
+            Input.StartTime is { } startValue &&
+            endValue <= startValue)
         {
             ModelState.AddModelError("Input.EndTime", "Время окончания должно быть позже начала");
         }
 
-        var date = Input.Date.Date;
-        if (date < DateTime.Today)
+        if (Input.Date is null)
+        {
+            ModelState.AddModelError("Input.Date", "Укажите дату");
+        }
+        else if (date < DateTime.Today)
         {
             ModelState.AddModelError("Input.Date", "Нельзя создать расписание на прошедшую дату");
         }
+        else if (date == DateTime.Today && startTime < DateTime.Now.TimeOfDay)
+        {
+            ModelState.AddModelError("Input.StartTime", "Время начала уже прошло");
+        }
+        else if (date == DateTime.Today && endTime <= DateTime.Now.TimeOfDay)
+        {
+            ModelState.AddModelError("Input.EndTime", "Это время уже прошло");
+        }
 
-        if (await _db.Schedules.AnyAsync(s =>
-                s.DoctorProfileId == Input.DoctorProfileId && s.Date == date))
+        var doctorId = Input.DoctorProfileId.GetValueOrDefault();
+        if (doctorId > 0 &&
+            !await _db.DoctorProfiles.AnyAsync(d => d.Id == doctorId))
+        {
+            ModelState.AddModelError("Input.DoctorProfileId", "Врач не найден");
+        }
+
+        if (doctorId > 0 &&
+            await _db.Schedules.AnyAsync(s => s.DoctorProfileId == doctorId && s.Date == date))
         {
             ModelState.AddModelError("Input.Date", "У этого врача уже есть расписание на выбранную дату");
+        }
+
+        if (Input.RoomId is { } roomId)
+        {
+            if (!await _db.Rooms.AnyAsync(r => r.Id == roomId))
+            {
+                ModelState.AddModelError("Input.RoomId", "Кабинет не найден");
+            }
+            else
+            {
+                var conflicts = await _db.Schedules
+                    .AsNoTracking()
+                    .Include(s => s.DoctorProfile).ThenInclude(d => d.User)
+                    .Where(s => s.RoomId == roomId && s.Date == date)
+                    .ToListAsync();
+
+                foreach (var other in conflicts)
+                {
+                    if (startTime < other.EndTime && other.StartTime < endTime)
+                    {
+                        ModelState.AddModelError(
+                            "Input.RoomId",
+                            $"Кабинет уже занят врачом {other.DoctorProfile.User.FullName} " +
+                            $"с {other.StartTime:hh\\:mm} до {other.EndTime:hh\\:mm}");
+                        break;
+                    }
+                }
+            }
         }
 
         if (!ModelState.IsValid)
@@ -84,24 +138,25 @@ public class ScheduleModel : PageModel
             return Page();
         }
 
+        var durationMinutes = Input.SlotDurationMinutes ?? 30;
         var schedule = new Schedule
         {
-            DoctorProfileId = Input.DoctorProfileId,
+            DoctorProfileId = doctorId,
             RoomId = Input.RoomId,
             Date = date,
-            StartTime = Input.StartTime,
-            EndTime = Input.EndTime,
-            SlotDurationMinutes = Input.SlotDurationMinutes
+            StartTime = startTime,
+            EndTime = endTime,
+            SlotDurationMinutes = durationMinutes
         };
 
         _db.Schedules.Add(schedule);
         await _db.SaveChangesAsync();
 
-        var cursor = date + Input.StartTime;
-        var end = date + Input.EndTime;
+        var cursor = date + startTime;
+        var end = date + endTime;
         var created = 0;
 
-        while (cursor + TimeSpan.FromMinutes(Input.SlotDurationMinutes) <= end)
+        while (cursor + TimeSpan.FromMinutes(durationMinutes) <= end)
         {
             _db.TimeSlots.Add(new TimeSlot
             {
@@ -109,9 +164,9 @@ public class ScheduleModel : PageModel
                 DoctorProfileId = schedule.DoctorProfileId,
                 RoomId = schedule.RoomId,
                 StartAt = cursor,
-                EndAt = cursor.AddMinutes(Input.SlotDurationMinutes)
+                EndAt = cursor.AddMinutes(durationMinutes)
             });
-            cursor = cursor.AddMinutes(Input.SlotDurationMinutes);
+            cursor = cursor.AddMinutes(durationMinutes);
             created++;
         }
 

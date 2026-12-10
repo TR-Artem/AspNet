@@ -87,6 +87,12 @@ public class AppointmentManager
                 .Where(m => ids.Contains(m.Id) && m.IsActive)
                 .ToListAsync();
 
+            if (services.Count != ids.Length)
+            {
+                throw new AppointmentOperationException(
+                    400, "Одна или несколько выбранных услуг не найдены");
+            }
+
             foreach (var service in services)
             {
                 appointment.Services.Add(new AppointmentService
@@ -99,7 +105,19 @@ public class AppointmentManager
         }
 
         _db.Appointments.Add(appointment);
-        await _db.SaveChangesAsync();
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            // Параллельный запрос успел занять слот: сработал уникальный индекс
+            // на активную запись (IX_Appointments_ActiveSlot).
+            _logger.LogWarning(ex, "Конфликт бронирования слота {SlotId}", slotId);
+            throw new AppointmentOperationException(
+                400, "Этот слот только что заняли. Выберите другое время");
+        }
 
         _logger.LogInformation(
             "Создана запись {AppointmentId}: пациент {PatientId}, слот {SlotId}",
@@ -118,7 +136,8 @@ public class AppointmentManager
         };
 
         await _hub.Clients.Group("role:Admin").SendAsync("AppointmentCreated", payload);
-        await _hub.Clients.Group("role:Doctor").SendAsync("AppointmentCreated", payload);
+        // Только лечащему врачу, а не всем врачам клиники
+        await _hub.Clients.Group($"user:{slot.DoctorProfile.UserId}").SendAsync("AppointmentCreated", payload);
         await _hub.Clients.Group($"user:{patientId}").SendAsync("AppointmentCreated", payload);
 
         return appointment;
@@ -132,6 +151,11 @@ public class AppointmentManager
         if (!appointment.IsActive)
         {
             throw new AppointmentOperationException(400, "Запись уже отменена или завершена");
+        }
+
+        if (!isAdmin && appointment.TimeSlot.StartAt <= DateTime.Now)
+        {
+            throw new AppointmentOperationException(400, "Нельзя отменить прошедшую запись");
         }
 
         appointment.Status = AppointmentStatus.Cancelled;
@@ -148,9 +172,12 @@ public class AppointmentManager
         var appointment = await LoadAsync(appointmentId);
         EnsureCanManage(appointment, userId, isAdmin, requireOwner: false);
 
-        if (appointment.Status == AppointmentStatus.Cancelled)
+        if (appointment.Status is AppointmentStatus.Cancelled
+            or AppointmentStatus.Completed
+            or AppointmentStatus.NoShow)
         {
-            throw new AppointmentOperationException(400, "Нельзя подтвердить отменённую запись");
+            throw new AppointmentOperationException(
+                400, "Нельзя подтвердить отменённую или завершённую запись");
         }
 
         appointment.Status = AppointmentStatus.Confirmed;
@@ -166,6 +193,18 @@ public class AppointmentManager
     {
         var appointment = await LoadAsync(appointmentId);
         EnsureCanManage(appointment, userId, isAdmin, requireOwner: false);
+
+        if (appointment.Status == AppointmentStatus.Cancelled)
+        {
+            throw new AppointmentOperationException(
+                400, "Нельзя отметить явку по отменённой записи");
+        }
+
+        if (appointment.TimeSlot.StartAt.Date > DateTime.Today)
+        {
+            throw new AppointmentOperationException(
+                400, "Явку можно отметить только в день приёма");
+        }
 
         appointment.Status = attended ? AppointmentStatus.Completed : AppointmentStatus.NoShow;
         appointment.UpdatedAt = DateTime.UtcNow;

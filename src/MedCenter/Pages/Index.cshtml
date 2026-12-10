@@ -21,7 +21,18 @@
             }
             else
             {
-                <a class="btn btn-outline btn-lg" asp-page="/MyAppointments/Index">Мои записи</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-outline btn-lg" asp-page="/Admin/Dashboard">Панель администратора</a>
+                }
+                else if (User.IsInRole("Doctor"))
+                {
+                    <a class="btn btn-outline btn-lg" asp-page="/Doctor/Dashboard">Мой приём</a>
+                }
+                else
+                {
+                    <a class="btn btn-outline btn-lg" asp-page="/MyAppointments/Index">Мои записи</a>
+                }
             }
         </div>
     </div>

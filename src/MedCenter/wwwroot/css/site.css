@@ -34,6 +34,9 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 16px;
     line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 a {
@@ -112,6 +115,7 @@ p { margin: 0 0 1rem; }
     gap: 0.25rem;
     flex: 1;
     flex-wrap: wrap;
+    min-width: 0;
 }
 
 .nav-links a {
@@ -208,7 +212,7 @@ p { margin: 0 0 1rem; }
 .inline-form { display: inline-flex; margin: 0; }
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
-.main-content { padding: 2rem 0 3.5rem; }
+.main-content { padding: 2rem 0 3.5rem; flex: 1; }
 
 .hero {
     display: grid;
@@ -265,6 +269,8 @@ p { margin: 0 0 1rem; }
 
 .hero-card-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
 .hero-big-number { font-size: 3rem; font-weight: 800; line-height: 1.1; }
+.hero-card .muted,
+.hero-card .small { color: rgba(255, 255, 255, 0.82); }
 .hero-list { list-style: none; margin: 1rem 0 0; padding: 0; }
 .hero-list li { display: flex; justify-content: space-between; padding: 0.45rem 0; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.92rem; }
 
@@ -291,6 +297,7 @@ p { margin: 0 0 1rem; }
     box-shadow: var(--shadow-sm);
     padding: 1.35rem;
     margin-bottom: 1rem;
+    min-width: 0;
 }
 
 .doctor-card { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; }
@@ -429,6 +436,8 @@ textarea { resize: vertical; }
     font-size: 0.84rem;
 }
 
+.field-error:empty { display: none; }
+
 .field-hint { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; }
 
 .form-error {
@@ -530,12 +539,15 @@ textarea { resize: vertical; }
     border-radius: 10px;
     background: #fbfdff;
     font-size: 0.9rem;
+    flex-wrap: wrap;
 }
+
+.slot-row > span:first-child { white-space: nowrap; }
 
 .slot-row .badge { margin-left: auto; }
 
 /* ── Бронирование ──────────────────────────────────────────────────────── */
-.booking-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: start; }
+.booking-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 
 .booking-summary { position: sticky; top: 90px; }
 
@@ -578,9 +590,9 @@ textarea { resize: vertical; }
 .appointment-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
 
 /* ── Таблицы ───────────────────────────────────────────────────────────── */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
 
-.table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.92rem; }
 
 .table th,
 .table td {
@@ -593,10 +605,11 @@ textarea { resize: vertical; }
 .table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .table tbody tr:hover { background: #fafcfe; }
 
-.actions-cell { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.actions-cell { white-space: nowrap; }
+.actions-cell .btn { margin-right: 0.25rem; }
 
 /* ── Дашборды ──────────────────────────────────────────────────────────── */
-.dashboard-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.25rem; align-items: start; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 
 .stats-grid {
     display: grid;
@@ -616,7 +629,11 @@ textarea { resize: vertical; }
 .stat-label { display: block; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .stat-value { font-size: 1.8rem; font-weight: 800; line-height: 1.2; }
 
-.admin-layout { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 1.25rem; align-items: start; }
+.admin-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 1.25rem; align-items: start; }
+
+.admin-layout > *,
+.dashboard-grid > *,
+.booking-layout > * { min-width: 0; }
 
 .live-card { margin-top: 0.5rem; }
 
@@ -712,7 +729,13 @@ textarea { resize: vertical; }
 
 @media (max-width: 720px) {
     .topbar-inner { flex-wrap: wrap; padding: 0.6rem 0; gap: 0.6rem; }
-    .nav-links { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+    .nav-links {
+        order: 3;
+        flex: 1 0 100%;
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
     .nav-user { margin-left: auto; }
     .grid-3 { grid-template-columns: 1fr; }
     .form-grid { grid-template-columns: 1fr; }
@@ -720,6 +743,36 @@ textarea { resize: vertical; }
     .appointment-side { align-items: flex-start; }
     .filters .field { min-width: 100%; }
     .user-name { display: none; }
-    .table th:nth-child(4),
-    .table td:nth-child(4) { display: none; }
+
+    /* Таблицы на телефоне превращаются в карточки */
+    .table-wrap { overflow: visible; }
+    .table { min-width: 0; font-size: 0.88rem; }
+    .table thead { display: none; }
+    .table tbody,
+    .table tr,
+    .table td { display: block; width: 100%; }
+    .table tr {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.55rem 0.7rem;
+        margin-bottom: 0.6rem;
+        background: #fff;
+    }
+    .table td {
+        border: none;
+        padding: 0.22rem 0;
+    }
+    .table td::before {
+        content: attr(data-label) ": ";
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .table td:last-child {
+        margin-top: 0.35rem;
+        padding-top: 0.45rem;
+        border-top: 1px dashed var(--border);
+    }
+    .actions-cell { white-space: normal; }
 }

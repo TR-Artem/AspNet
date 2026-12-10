@@ -1,4 +1,3 @@
-using MedCenter.Hubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 

@@ -11,10 +11,14 @@ namespace MedCenter.Pages.Account;
 public class ProfileModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
-    public ProfileModel(UserManager<ApplicationUser> userManager)
+    public ProfileModel(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     public class InputModel
@@ -76,6 +80,9 @@ public class ProfileModel : PageModel
 
             return Page();
         }
+
+        // Обновляем cookie, иначе в шапке останется старое имя
+        await _signInManager.RefreshSignInAsync(user);
 
         TempData["Success"] = "Профиль обновлён.";
         return RedirectToPage();

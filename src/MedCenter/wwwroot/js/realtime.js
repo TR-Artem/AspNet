@@ -67,7 +67,7 @@
     });
 
     connection.on('PresenceChanged', function (payload) {
-        document.querySelectorAll('#online-count').forEach(function (element) {
+        document.querySelectorAll('.online-count-value').forEach(function (element) {
             element.textContent = payload.online;
         });
     });
@@ -95,7 +95,7 @@
             return connection.invoke('GetOnlineCount');
         })
         .then(function (count) {
-            document.querySelectorAll('#online-count').forEach(function (element) {
+            document.querySelectorAll('.online-count-value').forEach(function (element) {
                 element.textContent = count;
             });
         })

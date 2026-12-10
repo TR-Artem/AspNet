@@ -53,7 +53,7 @@ public class AuthController : ControllerBase
         if (result.IsLockedOut)
         {
             return Problem(statusCode: StatusCodes.Status401Unauthorized,
-                title: "Учётная запись заблокирована после 5 неудачных попыток. Повторите через 15 минут.");
+                title: "Учётная запись заблокирована. Попробуйте позже или обратитесь к администратору.");
         }
 
         if (!result.Succeeded)

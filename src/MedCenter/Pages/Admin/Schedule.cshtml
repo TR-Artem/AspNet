@@ -98,12 +98,12 @@
                 @foreach (var schedule in Model.Schedules)
                 {
                     <tr>
-                        <td>@schedule.Date.ToString("dd.MM.yyyy")</td>
-                        <td>@schedule.DoctorProfile.User.FullName</td>
-                        <td>@(schedule.Room?.Number ?? "—")</td>
-                        <td class="nowrap">@schedule.StartTime.ToString(@"hh\:mm") — @schedule.EndTime.ToString(@"hh\:mm")</td>
-                        <td>@schedule.Slots.Count (занято @schedule.Slots.Count(s => s.IsBooked))</td>
-                        <td class="actions-cell">
+                        <td data-label="Дата">@schedule.Date.ToString("dd.MM.yyyy")</td>
+                        <td data-label="Врач">@schedule.DoctorProfile.User.FullName</td>
+                        <td data-label="Кабинет">@(schedule.Room?.Number ?? "—")</td>
+                        <td class="nowrap" data-label="Время">@schedule.StartTime.ToString(@"hh\:mm") — @schedule.EndTime.ToString(@"hh\:mm")</td>
+                        <td data-label="Слоты">@schedule.Slots.Count (занято @schedule.Slots.Count(s => s.IsBooked))</td>
+                        <td class="actions-cell" data-label="Действия">
                             <form method="post" asp-page-handler="Delete" asp-route-id="@schedule.Id"
                                   class="inline-form">
                                 <button type="submit" class="btn btn-danger btn-xs">Удалить</button>

@@ -13,7 +13,7 @@
         </p>
     </div>
     <span class="online-pill" title="Пользователей онлайн">
-        <span class="dot"></span><span id="online-count">1</span> онлайн
+        <span class="dot"></span><span class="online-count-value">1</span> онлайн
     </span>
 </div>
 
@@ -44,20 +44,20 @@
                     @foreach (var appointment in Model.TodayAppointments)
                     {
                         <tr data-appointment="@appointment.Id">
-                            <td class="nowrap">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
-                            <td>
+                            <td class="nowrap" data-label="Время">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
+                            <td data-label="Пациент">
                                 <strong>@appointment.Patient.FullName</strong>
                                 @if (!string.IsNullOrWhiteSpace(appointment.Complaint))
                                 {
                                     <div class="muted small">@appointment.Complaint</div>
                                 }
                             </td>
-                            <td>
+                            <td data-label="Статус">
                                 <span class="badge status-@appointment.StatusCss" data-status>
                                     @appointment.StatusText
                                 </span>
                             </td>
-                            <td class="actions-cell">
+                            <td class="actions-cell" data-label="Действия">
                                 @if (appointment.Status == AppointmentStatus.Booked)
                                 {
                                     <button type="button" class="btn btn-outline btn-xs"
@@ -75,6 +75,10 @@
                                             data-action="attendance" data-attendance="no_show" data-id="@appointment.Id">
                                         Неявка
                                     </button>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
                                 }
                             </td>
                         </tr>
@@ -137,15 +141,15 @@
                 @foreach (var appointment in Model.Upcoming)
                 {
                     <tr data-appointment="@appointment.Id">
-                        <td>@appointment.TimeSlot.StartAt.ToString("dd.MM.yyyy")</td>
-                        <td class="nowrap">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
-                        <td>@appointment.Patient.FullName</td>
-                        <td>
+                        <td data-label="Дата">@appointment.TimeSlot.StartAt.ToString("dd.MM.yyyy")</td>
+                        <td class="nowrap" data-label="Время">@appointment.TimeSlot.StartAt.ToString("HH:mm")</td>
+                        <td data-label="Пациент">@appointment.Patient.FullName</td>
+                        <td data-label="Статус">
                             <span class="badge status-@appointment.StatusCss" data-status>
                                 @appointment.StatusText
                             </span>
                         </td>
-                        <td class="actions-cell">
+                        <td class="actions-cell" data-label="Действия">
                             @if (appointment.Status == AppointmentStatus.Booked)
                             {
                                 <button type="button" class="btn btn-outline btn-xs"
@@ -153,16 +157,9 @@
                                     Подтвердить
                                 </button>
                             }
-                            @if (appointment.IsActive)
+                            else
                             {
-                                <button type="button" class="btn btn-success btn-xs"
-                                        data-action="attendance" data-attendance="attended" data-id="@appointment.Id">
-                                    Явился
-                                </button>
-                                <button type="button" class="btn btn-ghost btn-xs"
-                                        data-action="attendance" data-attendance="no_show" data-id="@appointment.Id">
-                                    Неявка
-                                </button>
+                                <span class="muted">—</span>
                             }
                         </td>
                     </tr>

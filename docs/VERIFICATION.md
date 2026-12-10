@@ -1,7 +1,7 @@
 # Отчёт о проверке требований итогового ТЗ
 
 Окружение проверки: macOS (arm64), .NET SDK 8.0.428, SQLite, Kestrel.
-Дата: 10.12.2026.
+Дата: 11.12.2026.
 
 ## Как воспроизвести
 
@@ -28,7 +28,7 @@ dotnet run --project tests/RealtimeProbe -- http://localhost:5080 17
 | 4. SignalR | ✅ выполнено |
 | 5. EF Core | ✅ выполнено |
 | 6. Безопасность | ✅ выполнено |
-| Сдача: `.http`, Swagger, README, презентация | ✅ `.http`, Swagger, README, `docs/PRESENTATION.md` |
+| Сдача: `.http`, Swagger, README, презентация | ✅ `.http`, Swagger, README, `docs/PRESENTATION.md`, `.pptx` |
 
 Автоматические проверки: **48/48** (`tests/smoke/smoke.py`), **11/11**
 (`tests/smoke/pages.py`) и **PASS** real-time probe.
@@ -102,7 +102,28 @@ appointment created: 9
 admin confirm: 200
 PASS: AppointmentStatusChanged received:
 {"id":9,"status":"confirmed","statusText":"Подтверждено", ...}
+PASS: второй врач не получил чужое событие
 ```
+
+## Дополнительные проверки
+
+- Страницы `/Booking/{id}` и `/Admin/Schedule` открываются без 500 (исправлены
+  ограничения SQLite на `ORDER BY` по `decimal` и `TimeSpan`).
+- Создание записи через форму с услугой: `Appointments` + `AppointmentServices` = 1 строка.
+- Невалидная услуга в API v2 → `400`; занятый слот → `400`; несуществующий слот → `404`.
+- Частичный уникальный индекс не даёт вставить две активные записи на один слот
+  (`UNIQUE constraint failed`).
+- Конфликт кабинета при создании расписания → сообщение «Кабинет уже занят».
+- Создание врача администратором создаёт `DoctorProfile` и `DoctorSpecialties`;
+  новый врач входит и открывает свой кабинет.
+- Явка на будущую/отменённую запись → `400`; подтверждение завершённой → `400`.
+- Смена имени в профиле сразу обновляет имя в шапке (refresh claims).
+- Мобильная версия 390×844: 7 ключевых страниц, `scrollWidth == innerWidth`,
+  горизонтального переполнения нет; таблицы превращаются в карточки.
+- Заголовки: `CSP script-src 'self'`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy`,
+  `Strict-Transport-Security`.
+
 
 ## Блок 5. EF Core
 
@@ -137,7 +158,7 @@ dotnet ef database update --project src/MedCenter
 | ≥2 роли, seed, базовая роль | ✅ `Admin`, `Doctor`, `Patient` |
 | Seed-админ без дублей | ✅ `EnsureUserAsync` |
 | `[Authorize(Roles="Admin")]` | ✅ `Pages/Admin/*` |
-| Аноним → логин, без роли → 403 | ✅ проверено smoke-тестом |
+| Аноним → логин, без роли → 403 | ✅ 403 отдаётся сразу, без промежуточного редиректа |
 | Custom policy + handler | ✅ `Authorization/AppointmentOwnerHandler.cs` |
 | Владелец по UserId из claims, админ — всё | ✅ |
 | `IAuthorizationService` на странице | ✅ `Pages/MyAppointments/Index.cshtml.cs` |
@@ -164,7 +185,7 @@ X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
 Strict-Transport-Security: max-age=31536000; includeSubDomains
-Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; ...
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; ...
 ```
 
 ## Сдача
@@ -175,7 +196,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdel
 | `.http` со всеми эндпоинтами | ✅ `MedCenter.http` |
 | Swagger по `/swagger` с JWT | ✅ |
 | README с описанием, запуском, функциями, seed-админом | ✅ `README.md` |
-| Презентация (тезисы и сценарий демонстрации) | ✅ `docs/PRESENTATION.md` |
+| Презентация (тезисы и сценарий демонстрации) | ✅ `docs/PRESENTATION.md`, `docs/MedCenter-Presentation.pptx` |
 
 ## Ограничения
 
@@ -185,3 +206,26 @@ Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdel
   `Jwt__Key` в переменных окружения.
 - CSP ослаблен только для `/swagger`, потому что Swagger UI использует inline-скрипты.
   Страницы приложения работают без inline-скриптов и inline-стилей.
+
+## Дефекты, найденные при повторном аудите и исправленные
+
+| Дефект | Причина | Исправление |
+|---|---|---|
+| `/Booking/{id}` падал с 500 | SQLite не поддерживает `ORDER BY` по `decimal` (`MedicalService.Price`) | сортировка услуг по названию |
+| `/Admin/Schedule` падал с 500 | SQLite не поддерживает `ORDER BY` по `TimeSpan` | сортировка по дате и Id |
+| Утечка данных врачам | `AppointmentCreated` уходил в группу `role:Doctor` (всем врачам) | событие уходит только в `user:{doctorUserId}` |
+| Двойное бронирование при гонке | проверка `IsBooked` и вставка не были атомарны | частичный уникальный индекс `IX_Appointments_ActiveSlot` + обработка `DbUpdateException` |
+| Старое имя в шапке после профиля | claims в cookie не обновлялись | `SignInManager.RefreshSignInAsync` |
+| Выход из аккаунта не блокировал сессию | cookie жила до истечения | `UpdateSecurityStampAsync` + проверка штампа раз в минуту |
+| Нельзя было создать врача админом | создавался пользователь без `DoctorProfile` | выбор специальности и создание профиля + M:N |
+| Явку можно было отметить на будущую/отменённую запись | не было проверки статуса/даты | guard в `MarkAttendanceAsync` |
+| Подтверждение завершённой записи | не было перехода статусов | guard в `ConfirmAsync` |
+| Валидация на английском | стандартные сообщения Identity/ModelBinding | `RussianIdentityErrorDescriber` + русские `[Required]` |
+| Админ-таблицы уезжали за экран на телефоне | `min-width: auto` у grid-элементов | `minmax(0, …)`, `min-width: 0`, мобильные карточки таблиц |
+| Дубли `id="online-count"` | счётчик в layout и на странице | класс `.online-count-value` |
+| Пустые блоки ошибок под полями | `display:block` у пустых span | `.field-error:empty { display:none }` |
+| Низкий контраст текста в hero | `.muted` с тёмным цветом на тёмном фоне | отдельный цвет для hero |
+| Ошибки в `.http` | примеры 403/404 ссылались не на те ID | исправлены ID и комментарии |
+| Пустые действия в таблицах | не было заглушки | символ «—» |
+| Некорректные селекты/пустые значения | non-nullable `int`/`TimeSpan` давали английские ошибки | nullable + `[Required]` |
+

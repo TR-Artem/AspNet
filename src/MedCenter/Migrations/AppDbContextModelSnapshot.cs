@@ -127,7 +127,10 @@ namespace MedCenter.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("TimeSlotId");
+                    b.HasIndex("TimeSlotId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Appointments_ActiveSlot")
+                        .HasFilter("\"Status\" IN (0, 1)");
 
                     b.HasIndex("PatientId", "CreatedAt");
 

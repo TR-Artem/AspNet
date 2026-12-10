@@ -176,7 +176,8 @@ curl http://localhost:5080/api/v1/appointments \
 
 **6.6 XSS и заголовки**
 - Razor экранирует пользовательский ввод; проверено на `<script>alert('XSS')</script>`.
-- CSP без inline-скриптов: `script-src 'self' https://cdn.jsdelivr.net`, `style-src 'self'`.
+- CSP без inline-скриптов: `script-src 'self'`, `style-src 'self'`; SignalR-клиент
+  лежит в `wwwroot/lib`, внешние CDN не используются.
 - Заголовки: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security`,
   `Permissions-Policy`.
@@ -203,6 +204,12 @@ AspNet/
 ├── tests/RealtimeProbe/            # проверка SignalR end-to-end
 └── docs/VERIFICATION.md            # отчёт о проверке требований
 ```
+
+## Документация
+
+- [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — отчёт о проверке требований ТЗ.
+- [`docs/PRESENTATION.md`](docs/PRESENTATION.md) — тезисы презентации, сценарий демонстрации и ответы на 20 вопросов.
+- [`docs/MedCenter-Presentation.pptx`](docs/MedCenter-Presentation.pptx) — готовая презентация на 10 слайдов.
 
 ## Проверка
 

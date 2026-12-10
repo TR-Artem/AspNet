@@ -51,8 +51,14 @@ public class RegisterModel : PageModel
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
-    public void OnGet()
+    public IActionResult OnGet()
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToPage("/Index");
+        }
+
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()

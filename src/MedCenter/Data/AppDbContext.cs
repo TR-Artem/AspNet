@@ -135,6 +135,13 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                 .HasForeignKey(a => a.TimeSlotId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Защита от гонки: на один слот может быть только одна активная запись.
+            // Отменённые/завершённые записи остаются в истории и не попадают в индекс.
+            entity.HasIndex(a => a.TimeSlotId)
+                .IsUnique()
+                .HasFilter("\"Status\" IN (0, 1)")
+                .HasDatabaseName("IX_Appointments_ActiveSlot");
+
             // Индекс для фильтрации по статусу
             entity.HasIndex(a => a.Status);
             // Индекс для сортировки списков по дате создания

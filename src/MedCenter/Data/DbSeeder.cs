@@ -257,7 +257,8 @@ public static class DbSeeder
                 Email = email,
                 EmailConfirmed = true,
                 FullName = fullName,
-                Phone = phone
+                Phone = phone,
+                LockoutEnabled = true
             };
 
             var result = await userManager.CreateAsync(user, password);

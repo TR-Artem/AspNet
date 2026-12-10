@@ -8,7 +8,7 @@ public static class SecurityHeadersExtensions
 {
     private const string AppCsp =
         "default-src 'self'; " +
-        "script-src 'self' https://cdn.jsdelivr.net; " +
+        "script-src 'self'; " +
         "style-src 'self'; " +
         "img-src 'self' data:; " +
         "font-src 'self'; " +

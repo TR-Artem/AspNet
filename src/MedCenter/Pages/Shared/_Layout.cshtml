@@ -48,7 +48,7 @@
             @if (isAuthenticated)
             {
                 <span class="online-pill" title="Пользователей онлайн">
-                    <span class="dot"></span><span id="online-count">1</span>
+                    <span class="dot"></span><span class="online-count-value">1</span>
                 </span>
                 <a class="user-name" asp-page="/Account/Profile" title="Профиль">@fullName</a>
                 <form method="post" asp-page="/Account/Logout" class="inline-form">
@@ -88,8 +88,27 @@
         </div>
         <div class="footer-links">
             <a asp-page="/Doctors/Index">Врачи</a>
-            <a asp-page="/Account/Login">Вход</a>
-            <a asp-page="/Account/Register">Регистрация</a>
+            @if (isAuthenticated)
+            {
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-page="/Admin/Dashboard">Панель</a>
+                }
+                else if (User.IsInRole("Doctor"))
+                {
+                    <a asp-page="/Doctor/Dashboard">Мой приём</a>
+                }
+                else
+                {
+                    <a asp-page="/MyAppointments/Index">Мои записи</a>
+                }
+                <a asp-page="/Account/Profile">Профиль</a>
+            }
+            else
+            {
+                <a asp-page="/Account/Login">Вход</a>
+                <a asp-page="/Account/Register">Регистрация</a>
+            }
         </div>
         <div class="muted small">© @DateTime.Now.Year МедЦентр</div>
     </div>
@@ -98,7 +117,7 @@
 <div id="realtime-config" data-authenticated="@(isAuthenticated ? "true" : "false")" hidden></div>
 <div id="toasts" class="toast-stack" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js" defer></script>
+<script src="~/lib/signalr/signalr.min.js" asp-append-version="true" defer></script>
 <script src="~/js/app.js" asp-append-version="true" defer></script>
 <script src="~/js/realtime.js" asp-append-version="true" defer></script>
 @await RenderSectionAsync("Scripts", required: false)

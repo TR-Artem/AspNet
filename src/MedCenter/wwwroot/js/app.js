@@ -88,10 +88,13 @@
             }
 
             if (status === 'cancelled' || status === 'completed' || status === 'noshow') {
-                var cancelButton = card.querySelector('[data-action="cancel-appointment"], [data-action="admin-cancel"]');
-                if (cancelButton) {
-                    cancelButton.remove();
-                }
+                card.querySelectorAll('[data-action="cancel-appointment"], [data-action="admin-cancel"], [data-action="confirm-appointment"], [data-action="attendance"]').forEach(function (button) {
+                    button.remove();
+                });
+            } else if (status === 'confirmed') {
+                card.querySelectorAll('[data-action="confirm-appointment"]').forEach(function (button) {
+                    button.remove();
+                });
             }
         });
     }
@@ -104,6 +107,26 @@
         updateStatus(result.id, result.status, result.statusText);
         toast(result.message || 'Готово', 'success');
         return true;
+    }
+
+    function updateTodayCount(delta) {
+        var element = document.getElementById('today-count');
+        if (!element) {
+            return;
+        }
+
+        var value = parseInt(element.textContent, 10) || 0;
+        element.textContent = Math.max(0, value + delta);
+    }
+
+    function updateCancelledCount(delta) {
+        var element = document.getElementById('cancelled-count');
+        if (!element) {
+            return;
+        }
+
+        var value = parseInt(element.textContent, 10) || 0;
+        element.textContent = Math.max(0, value + delta);
     }
 
     document.addEventListener('click', async function (event) {
@@ -127,7 +150,10 @@
 
             if (action === 'admin-cancel') {
                 result = await postForm('/Admin/Dashboard?handler=Cancel&id=' + encodeURIComponent(id));
-                handleResult(result);
+                if (handleResult(result)) {
+                    updateTodayCount(-1);
+                    updateCancelledCount(1);
+                }
                 return;
             }
 

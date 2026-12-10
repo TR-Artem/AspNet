@@ -58,6 +58,7 @@ builder.Services
     })
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders()
+    .AddErrorDescriber<RussianIdentityErrorDescriber>()
     .AddClaimsPrincipalFactory<AppUserClaimsPrincipalFactory>();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -95,6 +96,12 @@ builder.Services.ConfigureApplicationCookie(options =>
         context.Response.Redirect(context.RedirectUri);
         return Task.CompletedTask;
     };
+});
+
+// Блокировка пользователя должна инвалидировать его cookie в течение минуты
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(1);
 });
 
 // ── JWT: вторая схема аутентификации для REST API ──────────────────────────
@@ -147,6 +154,7 @@ builder.Services.AddAuthorization(options =>
         policy.Requirements.Add(new AppointmentOwnerRequirement()));
 });
 builder.Services.AddScoped<IAuthorizationHandler, AppointmentOwnerHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AppAuthorizationResultHandler>();
 
 // ── Прикладные сервисы ──────────────────────────────────────────────────────
 builder.Services.AddScoped<AppointmentManager>();

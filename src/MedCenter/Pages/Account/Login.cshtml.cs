@@ -40,9 +40,15 @@ public class LoginModel : PageModel
 
     public string? ReturnUrl { get; private set; }
 
-    public void OnGet(string? returnUrl = null)
+    public IActionResult OnGet(string? returnUrl = null)
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToPage("/Index");
+        }
+
         ReturnUrl = returnUrl;
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
@@ -87,7 +93,7 @@ public class LoginModel : PageModel
         if (result.IsLockedOut)
         {
             ModelState.AddModelError(string.Empty,
-                "Учётная запись заблокирована после 5 неудачных попыток. Повторите через 15 минут.");
+                "Учётная запись заблокирована. Попробуйте позже или обратитесь к администратору.");
         }
         else
         {

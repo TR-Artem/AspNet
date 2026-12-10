@@ -52,7 +52,8 @@ else
 
                 <div class="appointment-side">
                     <span class="badge status-@appointment.StatusCss" data-status>@appointment.StatusText</span>
-                    @if (item.CanManage && appointment.IsActive)
+                    @if (item.CanManage && appointment.IsActive &&
+                         appointment.TimeSlot.StartAt > DateTime.Now)
                     {
                         <button type="button" class="btn btn-danger btn-sm"
                                 data-action="cancel-appointment" data-id="@appointment.Id">

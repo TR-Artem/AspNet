@@ -98,7 +98,8 @@ public class IndexModel : PageModel
         Services = await _db.MedicalServices
             .AsNoTracking()
             .Where(s => s.IsActive)
-            .OrderBy(s => s.Price)
+            // SQLite не умеет ORDER BY по decimal, сортируем по названию
+            .OrderBy(s => s.Name)
             .ToListAsync();
 
         return null;

@@ -1,11 +1,10 @@
+using MedCenter.Data;
 using MedCenter.Models;
 using MedCenter.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
-using MedCenter.Data;
 
 namespace MedCenter.Pages.MyAppointments;
 

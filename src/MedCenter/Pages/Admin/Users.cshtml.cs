@@ -13,10 +13,12 @@ namespace MedCenter.Pages.Admin;
 public class UsersModel : AppPageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly AppDbContext _db;
 
-    public UsersModel(UserManager<ApplicationUser> userManager)
+    public UsersModel(UserManager<ApplicationUser> userManager, AppDbContext db)
     {
         _userManager = userManager;
+        _db = db;
     }
 
     public class CreateUserInput
@@ -45,6 +47,9 @@ public class UsersModel : AppPageModel
         [RegularExpression("^(Admin|Doctor|Patient)$", ErrorMessage = "Недопустимая роль")]
         [Display(Name = "Роль")]
         public string Role { get; set; } = "Patient";
+
+        [Display(Name = "Специальность (для врача)")]
+        public int? SpecialtyId { get; set; }
     }
 
     [BindProperty]
@@ -53,6 +58,7 @@ public class UsersModel : AppPageModel
     public record UserRow(ApplicationUser User, string Roles, bool IsLocked);
 
     public List<UserRow> Users { get; private set; } = new();
+    public List<Specialty> Specialties { get; private set; } = new();
     public string[] AvailableRoles => new[] { "Patient", "Doctor", "Admin" };
 
     public async Task OnGetAsync()
@@ -66,6 +72,28 @@ public class UsersModel : AppPageModel
         {
             await LoadAsync();
             return Page();
+        }
+
+        Specialty? specialty = null;
+        if (Input.Role == "Doctor")
+        {
+            if (Input.SpecialtyId is null)
+            {
+                ModelState.AddModelError(nameof(Input.SpecialtyId),
+                    "Для роли «Врач» выберите специальность");
+                await LoadAsync();
+                return Page();
+            }
+
+            specialty = await _db.Specialties
+                .FirstOrDefaultAsync(s => s.Id == Input.SpecialtyId && s.IsActive);
+
+            if (specialty is null)
+            {
+                ModelState.AddModelError(nameof(Input.SpecialtyId), "Специальность не найдена");
+                await LoadAsync();
+                return Page();
+            }
         }
 
         var email = Input.Email.Trim();
@@ -82,7 +110,8 @@ public class UsersModel : AppPageModel
             Email = email,
             EmailConfirmed = true,
             FullName = Input.FullName.Trim(),
-            Phone = Input.Phone?.Trim()
+            Phone = Input.Phone?.Trim(),
+            LockoutEnabled = true
         };
 
         var result = await _userManager.CreateAsync(user, Input.Password);
@@ -98,6 +127,23 @@ public class UsersModel : AppPageModel
         }
 
         await _userManager.AddToRoleAsync(user, Input.Role);
+
+        if (specialty is not null)
+        {
+            _db.DoctorProfiles.Add(new DoctorProfile
+            {
+                UserId = user.Id,
+                Bio = string.Empty,
+                ExperienceYears = 0,
+                IsActive = true,
+                Specialties = new List<DoctorSpecialty>
+                {
+                    new() { SpecialtyId = specialty.Id }
+                }
+            });
+            await _db.SaveChangesAsync();
+        }
+
         TempData["Success"] = $"Пользователь {user.FullName} создан с ролью {Input.Role}.";
         return RedirectToPage();
     }
@@ -123,8 +169,21 @@ public class UsersModel : AppPageModel
         }
 
         var isLocked = user.LockoutEnd is not null && user.LockoutEnd > DateTimeOffset.UtcNow;
+        user.LockoutEnabled = true;
         user.LockoutEnd = isLocked ? null : DateTimeOffset.UtcNow.AddYears(100);
+
+        if (isLocked)
+        {
+            user.AccessFailedCount = 0;
+        }
+
         await _userManager.UpdateAsync(user);
+
+        if (!isLocked)
+        {
+            // Инвалидируем существующие cookie заблокированного пользователя
+            await _userManager.UpdateSecurityStampAsync(user);
+        }
 
         return new JsonResult(new
         {
@@ -137,6 +196,12 @@ public class UsersModel : AppPageModel
 
     private async Task LoadAsync()
     {
+        Specialties = await _db.Specialties
+            .AsNoTracking()
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+
         var users = await _userManager.Users
             .AsNoTracking()
             .OrderBy(u => u.FullName)
